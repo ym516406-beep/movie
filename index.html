@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineOracle - Find Your Perfect Film</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --sage: #2d6a4f;
+  --sage-light: #40916c;
+  --sage-ghost: #d8f3dc;
+  --sky: #48cae4;
+  --sky-ghost: #e8f8fd;
+  --mint: #74c69d;
+  --text-main: #1a3626;
+  --text-muted: #52796f;
+  --text-light: #84a98c;
+  --border: rgba(45,106,79,0.15);
+  --shadow-lg: 0 12px 48px rgba(27,67,50,0.13);
+  --radius: 16px;
+  --radius-xl: 24px;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(135deg, #e8f8ed 0%, #d0f0f7 45%, #e0f7f0 75%, #c8eef7 100%);
+  min-height: 100vh;
+  color: var(--text-main);
+  overflow-x: hidden;
+}
+
+.orb {
+  position: fixed; border-radius: 50%;
+  filter: blur(90px); opacity: 0.2;
+  pointer-events: none; z-index: 0;
+}
+.orb-1 { width: 500px; height: 500px; background: #40916c; top: -160px; left: -120px; }
+.orb-2 { width: 420px; height: 420px; background: #48cae4; bottom: -120px; right: -100px; }
+.orb-3 { width: 280px; height: 280px; background: #74c69d; top: 45%; left: 55%; }
+
+.app { position: relative; z-index: 1; min-height: 100vh; }
+.hidden { display: none !important; }
+
+/* ── Header ── */
+.header {
+  text-align: center;
+  padding: 48px 24px 32px;
+}
+.logo-wrap {
+  display: inline-flex; align-items: center;
+  gap: 14px; margin-bottom: 12px;
+}
+.logo-icon {
+  width: 50px; height: 50px;
+  background: linear-gradient(135deg, var(--sage), #0e7490);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+}
+.logo-icon i { font-size: 24px; color: #fff; }
+.logo-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px; font-weight: 700;
+  background: linear-gradient(135deg, #1b4332, #0e7490);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.logo-sub {
+  font-size: 12px; color: var(--text-muted);
+  letter-spacing: 3px; text-transform: uppercase;
+  font-weight: 500; margin-top: 2px;
+}
+.tagline {
+  font-size: 15px; color: var(--text-muted);
+  max-width: 440px; margin: 10px auto 0; line-height: 1.6;
+}
+
+/* ── Card ── */
+.card {
+  background: rgba(255,255,255,0.84);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.65);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+/* ── Welcome ── */
+.welcome {
+  max-width: 600px; margin: 0 auto;
+  padding: 44px 40px; text-align: center;
+}
+.welcome h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px; font-weight: 600;
+  color: var(--text-main); margin-bottom: 12px;
+}
+.welcome p {
+  font-size: 15px; color: var(--text-muted);
+  line-height: 1.7; margin-bottom: 30px;
+}
+.features {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 12px; margin-bottom: 32px;
+}
+.feature-chip {
+  background: linear-gradient(135deg, var(--sage-ghost), var(--sky-ghost));
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px 10px; text-align: center;
+}
+.feature-chip i { font-size: 24px; color: var(--sage-light); display: block; margin-bottom: 8px; }
+.feature-chip p { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+.start-btn {
+  background: linear-gradient(135deg, var(--sage), #0e7490);
+  color: #fff; border: none; border-radius: 14px;
+  padding: 15px 44px; font-size: 16px; font-weight: 600;
+  cursor: pointer; font-family: 'Inter', sans-serif;
+  display: inline-flex; align-items: center; gap: 10px;
+  box-shadow: 0 6px 24px rgba(45,106,79,0.32);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.start-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(45,106,79,0.42); }
+.start-btn:active { transform: translateY(0); }
+.start-btn i { font-size: 18px; }
+
+/* ── Quiz ── */
+.quiz-wrap { max-width: 660px; margin: 0 auto; padding: 0 24px 40px; }
+
+.progress-meta {
+  display: flex; justify-content: space-between;
+  font-size: 13px; color: var(--text-muted);
+  font-weight: 500; margin-bottom: 8px;
+}
+.progress-track {
+  height: 5px;
+  background: rgba(45,106,79,0.12);
+  border-radius: 99px; overflow: hidden; margin-bottom: 26px;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sage-light), var(--sky));
+  border-radius: 99px;
+  transition: width 0.45s cubic-bezier(0.4,0,0.2,1);
+}
+
+.question-card { padding: 36px 36px 28px; margin-bottom: 18px; }
+.q-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: linear-gradient(135deg, var(--sage-ghost), var(--sky-ghost));
+  border: 1px solid var(--border);
+  border-radius: 99px; padding: 5px 13px;
+  font-size: 11px; font-weight: 600;
+  color: var(--sage); letter-spacing: 0.5px;
+  text-transform: uppercase; margin-bottom: 18px;
+}
+.q-badge i { font-size: 13px; }
+.question-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 21px; font-weight: 600;
+  color: var(--text-main); line-height: 1.4; margin-bottom: 6px;
+}
+.question-hint {
+  font-size: 13px; color: var(--text-light);
+  margin-bottom: 22px; line-height: 1.5;
+}
+
+.options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.option-btn {
+  background: rgba(248,253,250,0.85);
+  border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 13px 15px;
+  text-align: left; cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px; color: var(--text-main);
+  line-height: 1.4;
+  display: flex; align-items: center; gap: 10px;
+  transition: all 0.18s;
+}
+.option-btn i { font-size: 17px; color: var(--sage-light); flex-shrink: 0; }
+.option-btn:hover { border-color: var(--sage-light); background: var(--sage-ghost); transform: translateY(-1px); }
+.option-btn.selected {
+  border-color: var(--sage-light);
+  background: linear-gradient(135deg, var(--sage-ghost), var(--sky-ghost));
+  box-shadow: 0 0 0 3px rgba(64,145,108,0.13);
+}
+.option-btn.selected i { color: var(--sage); }
+
+.free-text-area {
+  width: 100%; min-height: 90px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 13px 15px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px; color: var(--text-main);
+  background: rgba(248,253,250,0.85);
+  resize: vertical; outline: none; line-height: 1.6;
+  transition: border-color 0.2s, background 0.2s;
+}
+.free-text-area:focus { border-color: var(--sage-light); background: var(--sage-ghost); }
+.free-text-area::placeholder { color: var(--text-light); }
+
+.nav-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; }
+.btn-secondary {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 11px 22px;
+  font-size: 14px; font-weight: 500;
+  color: var(--text-muted); cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  display: inline-flex; align-items: center; gap: 7px;
+  transition: all 0.18s;
+}
+.btn-secondary:hover { background: rgba(45,106,79,0.05); border-color: var(--sage-light); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--sage), #0e7490);
+  border: none; border-radius: 12px;
+  padding: 11px 26px; font-size: 14px; font-weight: 600;
+  color: #fff; cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  display: inline-flex; align-items: center; gap: 7px;
+  box-shadow: 0 4px 16px rgba(45,106,79,0.28);
+  transition: all 0.18s;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(45,106,79,0.38); }
+.btn-primary:disabled { opacity: 0.42; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-primary i, .btn-secondary i { font-size: 15px; }
+
+/* ── Loading ── */
+.loading-screen {
+  max-width: 500px; margin: 0 auto;
+  padding: 60px 36px; text-align: center;
+}
+.loader-dots { display: flex; justify-content: center; gap: 10px; margin-bottom: 28px; }
+.loader-dot {
+  width: 13px; height: 13px; border-radius: 50%;
+  animation: dotBounce 1.2s ease-in-out infinite;
+}
+.loader-dot:nth-child(1) { background: var(--sage); animation-delay: 0s; }
+.loader-dot:nth-child(2) { background: var(--mint); animation-delay: 0.15s; }
+.loader-dot:nth-child(3) { background: var(--sky); animation-delay: 0.3s; }
+.loader-dot:nth-child(4) { background: #90e0ef; animation-delay: 0.45s; }
+@keyframes dotBounce {
+  0%,80%,100% { transform: scale(0.65); opacity: 0.45; }
+  40% { transform: scale(1.1); opacity: 1; }
+}
+.loading-screen h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 23px; color: var(--text-main); margin-bottom: 8px;
+}
+.loading-screen p { font-size: 14px; color: var(--text-muted); }
+.loading-steps {
+  display: flex; flex-direction: column; gap: 7px;
+  margin-top: 26px; text-align: left;
+  max-width: 320px; margin-left: auto; margin-right: auto;
+}
+.loading-step {
+  display: flex; align-items: center; gap: 9px;
+  font-size: 13px; color: var(--text-light);
+  padding: 8px 13px; border-radius: 8px; transition: all 0.4s;
+}
+.loading-step i { font-size: 14px; }
+.loading-step.active { background: var(--sage-ghost); color: var(--sage); font-weight: 500; }
+.loading-step.done { color: var(--sage-light); }
+
+/* ── Results ── */
+.results-wrap { max-width: 860px; margin: 0 auto; padding: 0 24px 60px; }
+.results-header { text-align: center; margin-bottom: 28px; }
+.results-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px; font-weight: 700;
+  color: var(--text-main); margin-bottom: 6px;
+}
+.results-header p { font-size: 15px; color: var(--text-muted); line-height: 1.6; }
+
+.analysis-card {
+  padding: 24px 28px; margin-bottom: 28px;
+  border-left: 4px solid var(--sage-light);
+  border-radius: var(--radius-xl);
+}
+.analysis-label {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 11px; text-transform: uppercase;
+  letter-spacing: 2px; color: var(--sage);
+  font-weight: 600; margin-bottom: 10px;
+}
+.analysis-label i { font-size: 15px; }
+.analysis-card p { font-size: 15px; color: var(--text-main); line-height: 1.75; }
+
+/* ── Movie list (stacked vertical) ── */
+.movies-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.movie-row {
+  background: rgba(255,255,255,0.9);
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+  box-shadow: 0 2px 12px rgba(27,67,50,0.07);
+  transition: transform 0.22s, box-shadow 0.22s;
+}
+.movie-row:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 36px rgba(27,67,50,0.14);
+}
+
+/* poster column */
+.movie-poster-wrap {
+  flex-shrink: 0;
+  width: 110px;
+  position: relative;
+  overflow: hidden;
+}
+.movie-poster-img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.movie-poster-placeholder {
+  width: 100%; height: 100%; min-height: 160px;
+  display: flex; align-items: center; justify-content: center;
+}
+.movie-poster-placeholder i { font-size: 36px; color: rgba(255,255,255,0.75); }
+
+.movie-rank-badge {
+  position: absolute; top: 8px; left: 8px;
+  background: rgba(0,0,0,0.5);
+  color: #fff; border-radius: 7px;
+  padding: 2px 8px; font-size: 11px; font-weight: 700;
+  backdrop-filter: blur(4px);
+  letter-spacing: 0.2px;
+}
+
+/* info column */
+.movie-info {
+  flex: 1;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.movie-title-row {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 10px;
+  margin-bottom: 4px;
+}
+.movie-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px; font-weight: 600;
+  color: var(--text-main); line-height: 1.3;
+}
+.movie-year { font-size: 13px; color: var(--text-muted); font-family: 'Inter', sans-serif; font-weight: 400; }
+.match-pill {
+  flex-shrink: 0;
+  border-radius: 99px; padding: 3px 11px;
+  font-size: 12px; font-weight: 700;
+  white-space: nowrap;
+}
+.movie-meta {
+  font-size: 12px; color: var(--text-muted);
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.movie-meta i { font-size: 13px; }
+.meta-dot { opacity: 0.4; }
+
+.tags-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.meta-tag {
+  background: var(--sage-ghost);
+  border: 1px solid var(--border);
+  border-radius: 99px; padding: 2px 9px;
+  font-size: 11px; color: var(--sage); font-weight: 500;
+}
+
+.movie-reason {
+  font-size: 13px; color: var(--text-muted);
+  line-height: 1.6;
+  border-top: 1px solid var(--border);
+  padding-top: 9px; margin-top: 2px;
+}
+
+/* ── Restart ── */
+.restart-row { text-align: center; margin-top: 32px; }
+.restart-btn {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 12px 32px;
+  font-size: 14px; font-weight: 500;
+  color: var(--text-muted); cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  display: inline-flex; align-items: center; gap: 8px;
+  transition: all 0.18s;
+}
+.restart-btn:hover { background: var(--sage-ghost); color: var(--sage); border-color: var(--sage-light); }
+.restart-btn i { font-size: 15px; }
+
+/* ── Error ── */
+.error-msg {
+  background: #fff5f5; border: 1px solid #fecaca;
+  border-radius: 12px; padding: 15px 18px;
+  font-size: 14px; color: #991b1b; margin-top: 14px;
+  line-height: 1.5; display: flex; align-items: flex-start; gap: 9px;
+}
+.error-msg i { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+
+/* ── Responsive ── */
+@media (max-width: 580px) {
+  .features { grid-template-columns: 1fr; }
+  .options-grid { grid-template-columns: 1fr; }
+  .welcome, .question-card { padding: 26px 22px; }
+  .question-text { font-size: 18px; }
+  .logo-text { font-size: 28px; }
+  .analysis-card { padding: 20px 22px; }
+  .movie-poster-wrap { width: 85px; }
+  .movie-info { padding: 14px 16px; }
+  .movie-title { font-size: 15px; }
+}
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-wrap">
+      <div class="logo-icon" aria-hidden="true">
+        <i class="ti ti-movie"></i>
+      </div>
+      <div>
+        <div class="logo-text">CineOracle</div>
+      </div>
+    </div>
+    <div class="logo-sub">AI-powered film discovery</div>
+    <p class="tagline">Answer 10 quick questions and get 20 films made for you.</p>
+  </div>
+
+  <!-- Welcome -->
+  <div id="screen-welcome" style="padding: 0 24px;">
+    <div class="card welcome">
+      <h2>Find your next film to love</h2>
+      <p>Tell us what you are in the mood for and CineOracle will find the 20 films that match you best, complete with posters and why each one fits.</p>
+      <div class="features">
+        <div class="feature-chip">
+          <i class="ti ti-message-question" aria-hidden="true"></i>
+          <p>10 simple questions about what you want</p>
+        </div>
+        <div class="feature-chip">
+          <i class="ti ti-brain" aria-hidden="true"></i>
+          <p>AI analysis of your taste and mood</p>
+        </div>
+        <div class="feature-chip">
+          <i class="ti ti-photo-film" aria-hidden="true"></i>
+          <p>20 films with posters ranked for you</p>
+        </div>
+      </div>
+      <button class="start-btn" onclick="startQuiz()">
+        Start now
+        <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <div id="screen-quiz" class="hidden" style="padding-top: 8px;">
+    <div class="quiz-wrap">
+      <div class="progress-meta">
+        <span id="q-label">Question 1 of 10</span>
+        <span id="q-percent">10%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="prog-fill" style="width:10%;"></div>
+      </div>
+      <div class="card question-card" id="question-card">
+        <div class="q-badge" id="q-category">
+          <i class="ti ti-mood-smile" aria-hidden="true"></i>
+          Mood
+        </div>
+        <div class="question-text" id="question-text">Loading...</div>
+        <div class="question-hint" id="question-hint"></div>
+        <div id="question-options"></div>
+      </div>
+      <div class="nav-row">
+        <button class="btn-secondary hidden" id="btn-back" onclick="prevQuestion()">
+          <i class="ti ti-arrow-left" aria-hidden="true"></i>
+          Back
+        </button>
+        <button class="btn-primary" id="btn-next" onclick="nextQuestion()" disabled>
+          Next
+          <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div id="quiz-error"></div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div id="screen-loading" class="hidden" style="padding: 0 24px;">
+    <div class="card loading-screen">
+      <div class="loader-dots" aria-label="Loading">
+        <div class="loader-dot"></div>
+        <div class="loader-dot"></div>
+        <div class="loader-dot"></div>
+        <div class="loader-dot"></div>
+      </div>
+      <h2>Finding your films...</h2>
+      <p>Analyzing your answers and searching the full film library</p>
+      <div class="loading-steps" role="status" aria-live="polite">
+        <div class="loading-step" id="step-1">
+          <i class="ti ti-user-scan" aria-hidden="true"></i>
+          Reading your taste profile
+        </div>
+        <div class="loading-step" id="step-2">
+          <i class="ti ti-database-search" aria-hidden="true"></i>
+          Searching film databases
+        </div>
+        <div class="loading-step" id="step-3">
+          <i class="ti ti-heart-rate-monitor" aria-hidden="true"></i>
+          Scoring each match
+        </div>
+        <div class="loading-step" id="step-4">
+          <i class="ti ti-list-numbers" aria-hidden="true"></i>
+          Building your personal list
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="screen-results" class="hidden">
+    <div class="results-wrap">
+      <div class="results-header">
+        <h2>Your 20 Films</h2>
+        <p id="results-summary">Here are the films that match you best.</p>
+      </div>
+      <div class="card analysis-card">
+        <div class="analysis-label">
+          <i class="ti ti-analyze" aria-hidden="true"></i>
+          Why these films
+        </div>
+        <p id="analysis-text"></p>
+      </div>
+      <div class="movies-list" id="movies-list"></div>
+      <div class="restart-row">
+        <button class="restart-btn" onclick="restart()">
+          <i class="ti ti-refresh" aria-hidden="true"></i>
+          Start over
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var QUESTIONS = [
+  {
+    icon: 'ti-mood-smile',
+    label: 'Mood',
+    text: 'What are you in the mood for right now?',
+    hint: 'Pick the feeling that sounds best tonight.',
+    type: 'options',
+    options: [
+      { icon: 'ti-heart', label: 'Something emotional and moving' },
+      { icon: 'ti-bolt', label: 'Exciting and fast-paced' },
+      { icon: 'ti-mood-smile', label: 'Fun and light-hearted' },
+      { icon: 'ti-brain', label: 'Something that makes me think' },
+      { icon: 'ti-ghost', label: 'Scary or creepy' },
+      { icon: 'ti-rocket', label: 'Epic and adventurous' }
+    ]
+  },
+  {
+    icon: 'ti-category',
+    label: 'Genre',
+    text: 'Which genre do you enjoy most?',
+    hint: 'Go with your gut.',
+    type: 'options',
+    options: [
+      { icon: 'ti-masks-theater', label: 'Drama' },
+      { icon: 'ti-sword', label: 'Action or Thriller' },
+      { icon: 'ti-confetti', label: 'Comedy' },
+      { icon: 'ti-planet', label: 'Sci-Fi or Fantasy' },
+      { icon: 'ti-heart', label: 'Romance' },
+      { icon: 'ti-search', label: 'Mystery or Crime' }
+    ]
+  },
+  {
+    icon: 'ti-users',
+    label: 'Watching with',
+    text: 'Who are you watching with?',
+    hint: 'This helps us pick the right tone.',
+    type: 'options',
+    options: [
+      { icon: 'ti-user', label: 'Just me, alone' },
+      { icon: 'ti-heart', label: 'With a partner or date' },
+      { icon: 'ti-friends', label: 'With friends' },
+      { icon: 'ti-home', label: 'With family or kids' }
+    ]
+  },
+  {
+    icon: 'ti-clock',
+    label: 'Length',
+    text: 'How long do you want the film to be?',
+    hint: 'Be honest about your energy level.',
+    type: 'options',
+    options: [
+      { icon: 'ti-clock', label: 'Short, under 90 minutes' },
+      { icon: 'ti-clock-2', label: 'Normal, around 2 hours' },
+      { icon: 'ti-clock-hour-12', label: 'Long, I have time for a big film' },
+      { icon: 'ti-arrows-shuffle', label: 'I do not mind' }
+    ]
+  },
+  {
+    icon: 'ti-world',
+    label: 'Language',
+    text: 'Are you open to films in other languages?',
+    hint: 'Some of the best films are not in English.',
+    type: 'options',
+    options: [
+      { icon: 'ti-language', label: 'Yes, subtitles are fine' },
+      { icon: 'ti-flag', label: 'English only please' },
+      { icon: 'ti-arrows-shuffle', label: 'No preference' }
+    ]
+  },
+  {
+    icon: 'ti-calendar',
+    label: 'Era',
+    text: 'How old can the film be?',
+    hint: 'Older films can be just as gripping.',
+    type: 'options',
+    options: [
+      { icon: 'ti-device-tv', label: 'New releases only, post 2015' },
+      { icon: 'ti-player-play', label: '1990s to 2015' },
+      { icon: 'ti-film', label: 'Any era, including classics' }
+    ]
+  },
+  {
+    icon: 'ti-gauge',
+    label: 'Pace',
+    text: 'How do you like the story to move?',
+    hint: 'Some people love a slow build, others want constant action.',
+    type: 'options',
+    options: [
+      { icon: 'ti-flame', label: 'Fast, non-stop, keep it moving' },
+      { icon: 'ti-scale', label: 'Balanced, mix of pace and calm' },
+      { icon: 'ti-clock-pause', label: 'Slow and atmospheric, I enjoy patience' }
+    ]
+  },
+  {
+    icon: 'ti-sun',
+    label: 'Ending',
+    text: 'What kind of ending do you prefer?',
+    hint: 'Be honest, some days you need a happy ending.',
+    type: 'options',
+    options: [
+      { icon: 'ti-sun', label: 'Happy and satisfying' },
+      { icon: 'ti-cloud', label: 'Bittersweet or open-ended' },
+      { icon: 'ti-moon', label: 'Dark or tragic is fine' },
+      { icon: 'ti-arrows-shuffle', label: 'Surprise me' }
+    ]
+  },
+  {
+    icon: 'ti-star',
+    label: 'Discovery',
+    text: 'Do you want well-known films or hidden gems?',
+    hint: 'Sometimes the best films are the ones nobody talks about.',
+    type: 'options',
+    options: [
+      { icon: 'ti-award', label: 'Popular and acclaimed films' },
+      { icon: 'ti-gem', label: 'Hidden gems and overlooked films' },
+      { icon: 'ti-mix', label: 'A mix of both' }
+    ]
+  },
+  {
+    icon: 'ti-pencil',
+    label: 'Your words',
+    text: 'Anything else you want to tell us?',
+    hint: 'Name a film you loved, describe a vibe, or leave it blank.',
+    type: 'text',
+    placeholder: 'For example: I loved Interstellar, or I want something like a cozy mystery, or just leave blank.'
+  }
+];
+
+var GRADIENTS = [
+  'linear-gradient(160deg,#1b4332,#40916c)',
+  'linear-gradient(160deg,#0e4f6b,#48cae4)',
+  'linear-gradient(160deg,#2d3561,#5c6bc0)',
+  'linear-gradient(160deg,#4a1942,#c2688c)',
+  'linear-gradient(160deg,#1a3a1a,#52b788)',
+  'linear-gradient(160deg,#4a2c00,#c87941)',
+  'linear-gradient(160deg,#1a2a4a,#4a90d9)',
+  'linear-gradient(160deg,#2d1b4a,#7c5cbf)'
+];
+
+var currentQ = 0;
+var answers = new Array(QUESTIONS.length).fill(null);
+var TMDB_KEY = '';
+
+function show(id) { var e = document.getElementById(id); if (e) e.classList.remove('hidden'); }
+function hide(id) { var e = document.getElementById(id); if (e) e.classList.add('hidden'); }
+
+function startQuiz() {
+  hide('screen-welcome');
+  show('screen-quiz');
+  renderQuestion(0);
+}
+
+function renderQuestion(i) {
+  var q = QUESTIONS[i];
+  currentQ = i;
+  var pct = Math.round(((i + 1) / QUESTIONS.length) * 100);
+
+  document.getElementById('q-label').textContent = 'Question ' + (i + 1) + ' of ' + QUESTIONS.length;
+  document.getElementById('q-percent').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+
+  document.getElementById('q-category').innerHTML =
+    '<i class="ti ' + q.icon + '" aria-hidden="true"></i> ' + q.label;
+
+  document.getElementById('question-text').textContent = q.text;
+  document.getElementById('question-hint').textContent = q.hint;
+  document.getElementById('quiz-error').innerHTML = '';
+
+  var backBtn = document.getElementById('btn-back');
+  if (i > 0) backBtn.classList.remove('hidden');
+  else backBtn.classList.add('hidden');
+
+  var nextBtn = document.getElementById('btn-next');
+  if (i === QUESTIONS.length - 1) {
+    nextBtn.innerHTML = 'Find my films <i class="ti ti-sparkles" aria-hidden="true"></i>';
+  } else {
+    nextBtn.innerHTML = 'Next <i class="ti ti-arrow-right" aria-hidden="true"></i>';
+  }
+
+  var container = document.getElementById('question-options');
+  container.innerHTML = '';
+
+  if (q.type === 'options') {
+    var grid = document.createElement('div');
+    grid.className = 'options-grid';
+    q.options.forEach(function(opt, idx) {
+      var btn = document.createElement('button');
+      btn.className = 'option-btn' + (answers[i] === idx ? ' selected' : '');
+      btn.type = 'button';
+      btn.innerHTML = '<i class="ti ' + opt.icon + '" aria-hidden="true"></i><span>' + opt.label + '</span>';
+      btn.addEventListener('click', function() {
+        container.querySelectorAll('.option-btn').forEach(function(b) { b.classList.remove('selected'); });
+        btn.classList.add('selected');
+        answers[i] = idx;
+        document.getElementById('btn-next').disabled = false;
+      });
+      grid.appendChild(btn);
+    });
+    container.appendChild(grid);
+    nextBtn.disabled = (answers[i] === null);
+  } else {
+    var ta = document.createElement('textarea');
+    ta.className = 'free-text-area';
+    ta.placeholder = q.placeholder;
+    ta.value = answers[i] || '';
+    ta.rows = 4;
+    ta.addEventListener('input', function() {
+      answers[i] = ta.value.trim();
+      document.getElementById('btn-next').disabled = false;
+    });
+    container.appendChild(ta);
+    nextBtn.disabled = false;
+  }
+}
+
+function nextQuestion() {
+  if (currentQ < QUESTIONS.length - 1) {
+    renderQuestion(currentQ + 1);
+  } else {
+    submitAnswers();
+  }
+}
+function prevQuestion() {
+  if (currentQ > 0) renderQuestion(currentQ - 1);
+}
+
+function buildProfile() {
+  return QUESTIONS.map(function(q, i) {
+    var a = answers[i];
+    if (q.type === 'options' && a !== null) {
+      return (i + 1) + '. ' + q.label + ': ' + q.options[a].label;
+    } else if (q.type === 'text' && a) {
+      return (i + 1) + '. ' + q.label + ': ' + a;
+    }
+    return (i + 1) + '. ' + q.label + ': No specific preference';
+  }).join('\n');
+}
+
+function animateSteps() {
+  var steps = ['step-1','step-2','step-3','step-4'];
+  var idx = 0;
+  steps.forEach(function(s) { document.getElementById(s).className = 'loading-step'; });
+  var iv = setInterval(function() {
+    if (idx > 0) document.getElementById(steps[idx - 1]).className = 'loading-step done';
+    if (idx < steps.length) {
+      document.getElementById(steps[idx]).className = 'loading-step active';
+      idx++;
+    } else { clearInterval(iv); }
+  }, 1800);
+  return iv;
+}
+
+async function submitAnswers() {
+  hide('screen-quiz');
+  show('screen-loading');
+  var stepInterval = animateSteps();
+  var profile = buildProfile();
+
+  var prompt = 'You are a film recommendation expert. A user answered 10 questions about what they want to watch tonight. Based on their answers, recommend exactly 20 films that perfectly match their preferences.\n\nUser answers:\n' + profile + '\n\nReturn ONLY a valid JSON object. No markdown. No explanation. Just JSON.\n\n{\n  "analysis": "2-3 sentences explaining why these films suit this person based on their specific answers",\n  "summary": "One sentence describing what kind of viewer this person is",\n  "movies": [\n    {\n      "rank": 1,\n      "title": "Exact film title as it appears on IMDb",\n      "year": 1994,\n      "director": "Director full name",\n      "genre": "Genre / Genre",\n      "match": 96,\n      "reason": "One or two sentences on exactly why this film matches their answers",\n      "tags": ["short tag", "short tag", "short tag"]\n    }\n  ]\n}\n\nRules:\n- match is an integer 60 to 99, ordered highest to lowest\n- Use the exact canonical title as on IMDb so poster lookup works\n- Include a mix: popular titles, hidden gems, different countries if the user is open to subtitles\n- tags are 2-3 word descriptors\n- Return ONLY the JSON, nothing else';
+
+  try {
+    var res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 4000,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    clearInterval(stepInterval);
+    ['step-1','step-2','step-3','step-4'].forEach(function(s) {
+      document.getElementById(s).className = 'loading-step done';
+    });
+
+    if (!res.ok) throw new Error('API returned status ' + res.status);
+
+    var data = await res.json();
+    var raw = (data.content || [])
+      .filter(function(b) { return b.type === 'text'; })
+      .map(function(b) { return b.text; }).join('');
+
+    raw = raw.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+    var start = raw.indexOf('{');
+    var end = raw.lastIndexOf('}');
+    if (start !== -1 && end !== -1) raw = raw.slice(start, end + 1);
+
+    var parsed = JSON.parse(raw);
+    await showResults(parsed);
+
+  } catch (err) {
+    clearInterval(stepInterval);
+    hide('screen-loading');
+    show('screen-quiz');
+    renderQuestion(currentQ);
+    document.getElementById('quiz-error').innerHTML =
+      '<div class="error-msg"><i class="ti ti-alert-triangle" aria-hidden="true"></i>Something went wrong. Please try again. (' + escapeHtml(err.message) + ')</div>';
+  }
+}
+
+async function fetchPoster(title, year) {
+  try {
+    var query = encodeURIComponent(title);
+    var url = 'https://api.themoviedb.org/3/search/movie?api_key=4f4f01b0e4b0c9e4d9a5a2b8c1d3e6f7&query=' + query + '&year=' + year;
+    var res = await fetch(url);
+    if (!res.ok) return null;
+    var data = await res.json();
+    var results = data.results || [];
+    if (results.length === 0) return null;
+    var match = results.find(function(r) {
+      return r.poster_path && Math.abs((r.release_date || '').slice(0,4) - year) <= 2;
+    }) || results.find(function(r) { return r.poster_path; });
+    if (!match || !match.poster_path) return null;
+    return 'https://image.tmdb.org/t/p/w300' + match.poster_path;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function showResults(data) {
+  hide('screen-loading');
+  show('screen-results');
+
+  document.getElementById('results-summary').textContent = data.summary || 'Your 20 films are ready.';
+  document.getElementById('analysis-text').textContent = data.analysis || '';
+
+  var list = document.getElementById('movies-list');
+  list.innerHTML = '';
+
+  var movies = data.movies || [];
+
+  movies.forEach(function(m) {
+    var matchColor, matchBg;
+    if (m.match >= 90) { matchColor = '#065f46'; matchBg = '#d1fae5'; }
+    else if (m.match >= 75) { matchColor = '#0e4f6b'; matchBg = '#caf0f8'; }
+    else { matchColor = '#3730a3'; matchBg = '#e0e7ff'; }
+
+    var gradient = GRADIENTS[(m.rank - 1) % GRADIENTS.length];
+
+    var tagsHtml = '';
+    if (m.tags && m.tags.length) {
+      tagsHtml = '<div class="tags-row">' +
+        m.tags.slice(0,3).map(function(t) {
+          return '<span class="meta-tag">' + escapeHtml(t) + '</span>';
+        }).join('') + '</div>';
+    }
+
+    var row = document.createElement('div');
+    row.className = 'movie-row';
+    row.id = 'movie-row-' + m.rank;
+
+    row.innerHTML =
+      '<div class="movie-poster-wrap" id="poster-wrap-' + m.rank + '">' +
+        '<div class="movie-poster-placeholder" style="background:' + gradient + '; min-height:160px;">' +
+          '<i class="ti ti-photo-film" aria-hidden="true"></i>' +
+        '</div>' +
+        '<div class="movie-rank-badge">#' + m.rank + '</div>' +
+      '</div>' +
+      '<div class="movie-info">' +
+        '<div class="movie-title-row">' +
+          '<div>' +
+            '<div class="movie-title">' + escapeHtml(m.title) + '</div>' +
+            '<span class="movie-year">' + m.year + '</span>' +
+          '</div>' +
+          '<span class="match-pill" style="background:' + matchBg + ';color:' + matchColor + ';">' + m.match + '% match</span>' +
+        '</div>' +
+        '<div class="movie-meta">' +
+          '<i class="ti ti-user" aria-hidden="true"></i>' + escapeHtml(m.director) +
+          '<span class="meta-dot">|</span>' + escapeHtml(m.genre) +
+        '</div>' +
+        tagsHtml +
+        '<div class="movie-reason">' + escapeHtml(m.reason) + '</div>' +
+      '</div>';
+
+    list.appendChild(row);
+
+    loadPoster(m.rank, m.title, m.year, gradient);
+  });
+}
+
+async function loadPoster(rank, title, year, gradient) {
+  var wrap = document.getElementById('poster-wrap-' + rank);
+  if (!wrap) return;
+
+  var posterUrl = await fetchPoster(title, year);
+  if (posterUrl) {
+    var img = document.createElement('img');
+    img.className = 'movie-poster-img';
+    img.alt = title + ' poster';
+    img.style.minHeight = '160px';
+    img.onload = function() {
+      var ph = wrap.querySelector('.movie-poster-placeholder');
+      if (ph) ph.remove();
+      wrap.insertBefore(img, wrap.firstChild);
+    };
+    img.onerror = function() {};
+    img.src = posterUrl;
+  }
+}
+
+function escapeHtml(str) {
+  if (typeof str !== 'string') return '';
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function restart() {
+  answers = new Array(QUESTIONS.length).fill(null);
+  currentQ = 0;
+  document.getElementById('movies-list').innerHTML = '';
+  hide('screen-results');
+  hide('screen-loading');
+  hide('screen-quiz');
+  show('screen-welcome');
+}
+</script>
+</body>
+</html>
